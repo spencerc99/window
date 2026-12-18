@@ -25,6 +25,15 @@ const gridId = "grid-g3XU9U3kb8";
 // read-only token for this public database. Feel free to query if you'd like and you're poking around.
 const CodaApiToken = "7c6d4082-5564-4ba6-81af-ff7600c5e576";
 
+// Coda's old image links (codahosted.io / codaio.imgix.net) stopped working in
+// Dec 2026, so the Coda-hosted window photos are copied into public/windows,
+// named by blob id. Other links (e.g. imgur) are used as-is.
+const CODA_BLOB = /^https:\/\/(?:codahosted\.io|codaio\.imgix\.net)\/docs\/[^/]+\/blobs\/(bl-[^/]+)\//;
+function resolveImgSrc(src: string): string {
+  const match = src?.match(CODA_BLOB);
+  return match ? `./windows/${match[1]}.webp` : src;
+}
+
 // adapted from https://ericdcobb.medium.com/scrolling-to-an-anchor-in-react-when-your-elements-are-rendered-asynchronously-8c64f77b5f34
 const scrollToLocation = () => {
   const scrolledRef = useRef(false);
@@ -75,6 +84,7 @@ function App() {
         .filter((ele) => ele.values.isWindow)
         .map((item: any) => ({
           ...item.values,
+          imgSrc: resolveImgSrc(item.values.imgSrc),
           date: new Date(item.values.date),
         }))
         .sort((a, b) => b.date.getTime() - a.date.getTime())
